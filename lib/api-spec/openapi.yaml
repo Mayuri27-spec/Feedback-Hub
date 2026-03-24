@@ -72,7 +72,9 @@ components:
     FeedbackSubmission:
       type: object
       properties:
-        customerName:
+        name:
+          type: string
+        email:
           type: string
           nullable: true
         feedback:
@@ -86,11 +88,15 @@ components:
           enum: [Excellent, Good, Average, Poor]
         language:
           type: string
+        originalLanguageCode:
+          type: string
       required:
+        - name
         - feedback
         - starRating
         - employeeBehavior
         - language
+        - originalLanguageCode
     FeedbackResponse:
       type: object
       properties:
@@ -118,25 +124,34 @@ components:
       properties:
         id:
           type: integer
-        customerName:
+        name:
+          type: string
+        email:
           type: string
           nullable: true
         feedback:
           type: string
+        feedbackEnglish:
+          type: string
+          nullable: true
         starRating:
           type: integer
         employeeBehavior:
           type: string
         language:
           type: string
+        originalLanguageCode:
+          type: string
         createdAt:
           type: string
       required:
         - id
+        - name
         - feedback
         - starRating
         - employeeBehavior
         - language
+        - originalLanguageCode
         - createdAt
     ErrorResponse:
       type: object

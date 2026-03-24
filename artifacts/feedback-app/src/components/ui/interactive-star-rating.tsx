@@ -7,60 +7,51 @@ interface InteractiveStarRatingProps {
   onChange: (value: number) => void;
 }
 
-const emojis = ["😞", "😐", "🙂", "😊", "🤩"];
-const colors = [
-  "text-red-500",
-  "text-orange-500",
-  "text-yellow-500",
-  "text-green-500",
-  "text-emerald-500"
-];
-
 export function InteractiveStarRating({ value, onChange }: InteractiveStarRatingProps) {
-  const [hoverValue, setHoverValue] = useState(0);
-
-  const displayValue = hoverValue || value;
+  const [hoverValue, setHoverValue] = useState<number | null>(null);
 
   return (
-    <div className="flex flex-col items-center space-y-4 py-2">
-      <div className="flex items-center gap-2">
-        {[1, 2, 3, 4, 5].map((star) => (
+    <div 
+      className="flex items-center justify-center gap-2"
+      onMouseLeave={() => setHoverValue(null)}
+    >
+      {[1, 2, 3, 4, 5].map((star) => {
+        const isFilled = (hoverValue ?? value) >= star;
+        
+        return (
           <motion.button
             key={star}
             type="button"
-            whileHover={{ scale: 1.2 }}
-            whileTap={{ scale: 0.9 }}
             onClick={() => onChange(star)}
             onMouseEnter={() => setHoverValue(star)}
-            onMouseLeave={() => setHoverValue(0)}
-            className="focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/20 rounded-full p-1 transition-colors"
+            whileHover={{ scale: 1.15 }}
+            whileTap={{ scale: 0.9 }}
+            className={`
+              relative p-1 rounded-full transition-colors duration-200
+              focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-2 focus:ring-offset-white
+              ${isFilled ? 'text-amber-400' : 'text-slate-300'}
+            `}
           >
             <Star
-              className={`w-10 h-10 transition-all duration-300 ${
-                star <= displayValue
-                  ? `fill-current ${colors[displayValue - 1]}`
-                  : "text-muted-foreground/30 fill-transparent"
+              className={`w-10 h-10 sm:w-12 sm:h-12 transition-all duration-300 ${
+                isFilled ? 'fill-current' : 'fill-transparent'
               }`}
             />
+            
+            {/* Subtle glow effect for filled stars */}
+            <AnimatePresence>
+              {isFilled && (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.5 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.5 }}
+                  className="absolute inset-0 bg-amber-400/20 blur-md rounded-full -z-10"
+                />
+              )}
+            </AnimatePresence>
           </motion.button>
-        ))}
-      </div>
-      
-      <div className="h-10 flex items-center justify-center">
-        <AnimatePresence mode="wait">
-          {displayValue > 0 && (
-            <motion.div
-              key={displayValue}
-              initial={{ opacity: 0, y: 10, scale: 0.8 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -10, scale: 0.8 }}
-              className="text-4xl"
-            >
-              {emojis[displayValue - 1]}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+        );
+      })}
     </div>
   );
 }

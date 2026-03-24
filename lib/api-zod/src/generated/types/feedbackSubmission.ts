@@ -8,7 +8,8 @@
 import type { FeedbackSubmissionEmployeeBehavior } from "./feedbackSubmissionEmployeeBehavior";
 
 export interface FeedbackSubmission {
-  customerName?: string | null;
+  name: string;
+  email?: string | null;
   feedback: string;
   /**
    * @minimum 1
@@ -17,4 +18,5 @@ export interface FeedbackSubmission {
   starRating: number;
   employeeBehavior: FeedbackSubmissionEmployeeBehavior;
   language: string;
+  originalLanguageCode: string;
 }

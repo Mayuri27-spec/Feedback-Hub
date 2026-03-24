@@ -1,13 +1,11 @@
 packages:
-  "framer-motion": "For smooth form animations and page transitions"
-  "react-hook-form": "For robust form state management and validation"
-  "@hookform/resolvers": "Zod resolver for react-hook-form"
-  "canvas-confetti": "For celebratory success animation on form submission"
+  "framer-motion": "For page transitions and smooth component animations"
+  "react-hook-form": "For form state management"
+  "@hookform/resolvers": "For zod validation integration"
+  "zod": "For schema validation"
+  "canvas-confetti": "For success screen celebration"
   "@types/canvas-confetti": "Types for canvas-confetti"
-  "zod": "Schema validation for the feedback form"
-
 images: []
-
 notes:
-  - "Using generated Orval hooks from @workspace/api-client-react for all API calls"
-  - "Relying on custom CSS gradients instead of an image background for better performance and a modern look"
+  - Uses useSubmitFeedback hook from generated api client
+  - Needs 11 Indian languages supported dynamically

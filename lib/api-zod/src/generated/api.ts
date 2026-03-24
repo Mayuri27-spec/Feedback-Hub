@@ -21,11 +21,13 @@ export const HealthCheckResponse = zod.object({
 export const submitFeedbackBodyStarRatingMax = 5;
 
 export const SubmitFeedbackBody = zod.object({
-  customerName: zod.string().nullish(),
+  name: zod.string(),
+  email: zod.string().nullish(),
   feedback: zod.string(),
   starRating: zod.number().min(1).max(submitFeedbackBodyStarRatingMax),
   employeeBehavior: zod.enum(["Excellent", "Good", "Average", "Poor"]),
   language: zod.string(),
+  originalLanguageCode: zod.string(),
 });
 
 /**
@@ -35,11 +37,14 @@ export const ListFeedbackResponse = zod.object({
   feedbacks: zod.array(
     zod.object({
       id: zod.number(),
-      customerName: zod.string().nullish(),
+      name: zod.string(),
+      email: zod.string().nullish(),
       feedback: zod.string(),
+      feedbackEnglish: zod.string().nullish(),
       starRating: zod.number(),
       employeeBehavior: zod.string(),
       language: zod.string(),
+      originalLanguageCode: zod.string(),
       createdAt: zod.string(),
     }),
   ),

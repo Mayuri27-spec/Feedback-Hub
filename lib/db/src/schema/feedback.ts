@@ -4,11 +4,14 @@ import { z } from "zod/v4";
 
 export const feedbackTable = pgTable("feedback", {
   id: serial("id").primaryKey(),
-  customerName: text("customer_name"),
+  name: text("name").notNull(),
+  email: text("email"),
   feedback: text("feedback").notNull(),
+  feedbackEnglish: text("feedback_english"),
   starRating: integer("star_rating").notNull(),
   employeeBehavior: text("employee_behavior").notNull(),
   language: text("language").notNull().default("English"),
+  originalLanguageCode: text("original_language_code").notNull().default("en"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

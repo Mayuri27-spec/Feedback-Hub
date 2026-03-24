@@ -8,10 +8,13 @@
 
 export interface FeedbackItem {
   id: number;
-  customerName?: string | null;
+  name: string;
+  email?: string | null;
   feedback: string;
+  feedbackEnglish?: string | null;
   starRating: number;
   employeeBehavior: string;
   language: string;
+  originalLanguageCode: string;
   createdAt: string;
 }

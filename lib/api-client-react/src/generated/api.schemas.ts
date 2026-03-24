@@ -20,7 +20,8 @@ export const FeedbackSubmissionEmployeeBehavior = {
 } as const;
 
 export interface FeedbackSubmission {
-  customerName?: string | null;
+  name: string;
+  email?: string | null;
   feedback: string;
   /**
    * @minimum 1
@@ -29,6 +30,7 @@ export interface FeedbackSubmission {
   starRating: number;
   employeeBehavior: FeedbackSubmissionEmployeeBehavior;
   language: string;
+  originalLanguageCode: string;
 }
 
 export interface FeedbackResponse {
@@ -39,11 +41,14 @@ export interface FeedbackResponse {
 
 export interface FeedbackItem {
   id: number;
-  customerName?: string | null;
+  name: string;
+  email?: string | null;
   feedback: string;
+  feedbackEnglish?: string | null;
   starRating: number;
   employeeBehavior: string;
   language: string;
+  originalLanguageCode: string;
   createdAt: string;
 }
 

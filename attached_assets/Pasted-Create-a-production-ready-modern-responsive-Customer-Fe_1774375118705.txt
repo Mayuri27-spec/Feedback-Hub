@@ -1,0 +1,203 @@
+Create a production-ready, modern, responsive **Customer Feedback Web System** using:
+
+* Frontend: HTML, CSS, JavaScript
+* Backend: Node.js + Express
+* Database: Firebase Firestore
+
+This system is for a **QR-based customer feedback system in a field sales project**.
+
+---
+
+# 🎯 CORE REQUIREMENTS
+
+## 1. UI DESIGN (PROFESSIONAL — NOT PINK HEAVY)
+
+* Use a **clean, professional color palette**:
+
+  * Primary: Dark blue / Indigo / Neutral gradient
+  * Avoid excessive pink
+* Card-based centered layout
+* Keep existing animations (hover, fade, button effects)
+* Fully responsive (mobile-first)
+* Use modern UI practices (spacing, shadows, rounded corners)
+
+---
+
+## 2. FEEDBACK FORM FIELDS
+
+Include:
+
+* **Name (Required)**
+* **Email (Optional)**
+* Star Rating (1–5, clickable)
+* Employee Behavior:
+
+  * Excellent
+  * Good
+  * Average
+  * Poor
+* Feedback Text Area (Required)
+* Submit Button (animated)
+
+---
+
+## 3. MULTI-LANGUAGE SUPPORT (LIMITED INDIAN LANGUAGES)
+
+Support ONLY these languages:
+
+* English
+* Hindi
+* Marathi
+* Tamil
+* Telugu
+* Bengali
+* Gujarati
+* Kannada
+* Malayalam
+* Punjabi
+* Urdu
+
+### Implementation:
+
+* Language dropdown at top
+* On change → all UI labels update dynamically
+* No page reload
+
+👉 Use:
+
+* Google Translate API OR LibreTranslate API
+
+---
+
+## 4. DATA SUBMISSION + FIREBASE DATABASE
+
+When user clicks **Submit**, store data in Firebase Firestore:
+
+Fields:
+
+* name (required)
+* email (optional)
+* rating
+* behavior
+* feedback_english (translated)
+* feedback_original (user input)
+* original_language
+* created_at timestamp
+
+---
+
+## 5. AUTO TRANSLATION TO ENGLISH (VERY IMPORTANT)
+
+If user writes feedback in any supported language:
+
+Flow:
+
+User Input
+→ Detect language
+→ Translate to English using API
+→ Store BOTH:
+
+* Original text
+* English translated text
+
+---
+
+## 6. SUCCESS MESSAGE (UX)
+
+After submission:
+
+* Show toast notification or popup
+
+Message:
+"Your response has been recorded. Thank you!"
+
+* Then reset form
+
+---
+
+## 7. QR CODE (SINGLE GLOBAL QR ONLY)
+
+* Generate **ONE single QR code**
+* On scan → opens feedback form page
+* Do NOT create employee-specific QR codes
+
+---
+
+## 8. BACKEND API (REQUIRED)
+
+Create API:
+
+POST /api/feedback
+
+Handles:
+
+* Validation
+* Translation
+* Firebase storage
+
+---
+
+## 9. CODE STRUCTURE
+
+/frontend
+index.html
+style.css
+script.js
+
+/backend
+server.js
+routes/feedback.js
+firebase.js
+
+---
+
+## 10. FIREBASE CONFIGURATION
+
+* Use Firebase Firestore (not MongoDB)
+* Include proper Firebase config setup
+* Use Firebase Admin SDK in backend
+
+---
+
+## 11. EXTRA (IMPORTANT FOR QUALITY)
+
+* Use async/await properly
+* Proper error handling
+* Clean, readable code
+* Beginner-friendly but structured
+
+---
+
+# 🎯 FINAL GOAL
+
+Working system:
+
+1. Customer scans QR
+2. Opens feedback form
+3. Selects language
+4. Fills feedback
+5. Submits
+6. System:
+
+   * Translates to English
+   * Stores in Firebase
+7. Shows success message
+
+---
+
+# ⚠️ IMPORTANT
+
+* Do NOT use MongoDB
+* Do NOT skip backend
+* Do NOT give partial code
+* Ensure frontend + backend connection works
+* Avoid UI bugs
+
+---
+
+Return:
+
+* Full working code (frontend + backend)
+* Firebase setup steps
+* API setup instructions
+* How to generate QR code
