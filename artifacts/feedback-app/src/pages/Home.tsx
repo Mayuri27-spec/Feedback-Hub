@@ -4,8 +4,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Globe, Send, Loader2, QrCode } from 'lucide-react';
-import { useSubmitFeedback } from '@workspace/api-client-react';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 
+import { db } from '@/lib/firebase';
+import { translateToEnglish } from '@/lib/translate';
 import { languages, translations, Language, LanguageOption } from '@/lib/translations';
 import { InteractiveStarRating } from '@/components/ui/interactive-star-rating';
 import { BehaviorSelector } from '@/components/ui/behavior-selector';
@@ -26,13 +28,15 @@ type FormValues = z.infer<typeof formSchema>;
 export default function Home() {
   const [language, setLanguage] = useState<Language>('en');
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isPending, setIsPending] = useState(false);
   const [qrUrl, setQrUrl] = useState('');
   const t = translations[language];
 
   useEffect(() => {
-    // Generate current URL for the QR code
     const currentUrl = window.location.origin + import.meta.env.BASE_URL;
-    setQrUrl(`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(currentUrl)}&bgcolor=ffffff&color=1e1b4b&margin=2`);
+    setQrUrl(
+      `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(currentUrl)}&bgcolor=ffffff&color=1e1b4b&margin=2`
+    );
   }, []);
 
   const {
@@ -40,7 +44,7 @@ export default function Home() {
     register,
     handleSubmit,
     formState: { errors },
-    reset
+    reset,
   } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -48,38 +52,37 @@ export default function Home() {
       email: '',
       feedback: '',
       starRating: 0,
-      employeeBehavior: undefined
-    }
+      employeeBehavior: undefined,
+    },
   });
 
-  const { mutate: submitFeedback, isPending } = useSubmitFeedback();
+  const onSubmit = async (data: FormValues) => {
+    setIsPending(true);
+    try {
+      const selectedLang = languages.find((l) => l.code === language) as LanguageOption;
 
-  const onSubmit = (data: FormValues) => {
-    const selectedLangObj = languages.find(l => l.code === language) as LanguageOption;
-    
-    submitFeedback(
-      {
-        data: {
-          name: data.name,
-          email: data.email || null,
-          feedback: data.feedback,
-          starRating: data.starRating,
-          employeeBehavior: data.employeeBehavior,
-          language: selectedLangObj.label,
-          originalLanguageCode: language
-        }
-      },
-      {
-        onSuccess: () => {
-          setIsSubmitted(true);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        },
-        onError: (err) => {
-          console.error("Submission failed", err);
-          alert("Something went wrong. Please try again.");
-        }
-      }
-    );
+      const feedbackEnglish = await translateToEnglish(data.feedback, language);
+
+      await addDoc(collection(db, "feedbacks"), {
+        name: data.name,
+        email: data.email || null,
+        rating: data.starRating,
+        behavior: data.employeeBehavior,
+        feedback_original: data.feedback,
+        feedback_english: feedbackEnglish,
+        language: selectedLang.label,
+        original_language: language,
+        created_at: serverTimestamp(),
+      });
+
+      setIsSubmitted(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      console.error("Submission failed:", err);
+      alert("Something went wrong. Please check your Firebase configuration and try again.");
+    } finally {
+      setIsPending(false);
+    }
   };
 
   const handleReset = () => {
@@ -92,27 +95,27 @@ export default function Home() {
     hidden: { opacity: 0 },
     show: {
       opacity: 1,
-      transition: { staggerChildren: 0.08 }
-    }
+      transition: { staggerChildren: 0.08 },
+    },
   };
 
   const itemVariants = {
     hidden: { opacity: 0, y: 15 },
-    show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 300, damping: 24 } }
+    show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 300, damping: 24 } },
   };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-950 flex flex-col pt-6 pb-20 px-4 sm:px-6 relative overflow-hidden font-sans">
       {/* Abstract Background Elements */}
       <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-        <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full bg-indigo-600/10 blur-[100px] mix-blend-screen"></div>
-        <div className="absolute bottom-[-10%] right-[-20%] w-[60%] h-[60%] rounded-full bg-blue-500/10 blur-[120px] mix-blend-screen"></div>
+        <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full bg-indigo-600/10 blur-[100px] mix-blend-screen" />
+        <div className="absolute bottom-[-10%] right-[-20%] w-[60%] h-[60%] rounded-full bg-blue-500/10 blur-[120px] mix-blend-screen" />
       </div>
 
       <div className="max-w-2xl mx-auto w-full relative z-10">
-        
+
         {/* Header & Language Selector */}
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           className="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4"
@@ -121,9 +124,9 @@ export default function Home() {
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
               <QrCode className="w-5 h-5 text-white" />
             </div>
-            <span className="font-display font-bold text-xl tracking-wide text-white">FeedbackHub</span>
+            <span className="font-bold text-xl tracking-wide text-white">FeedbackHub</span>
           </div>
-          
+
           <div className="bg-slate-800/50 backdrop-blur-md rounded-full p-1 flex items-center shadow-lg border border-slate-700/50 hover:bg-slate-800 transition-colors">
             <div className="pl-3 pr-2">
               <Globe className="w-4 h-4 text-indigo-400" />
@@ -158,7 +161,7 @@ export default function Home() {
               <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-indigo-600 to-blue-500 rounded-t-[2rem]" />
 
               <div className="text-center mb-10 mt-2">
-                <h1 className="text-3xl sm:text-4xl font-display font-extrabold text-slate-900 mb-3 tracking-tight">
+                <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-3 tracking-tight">
                   {t.title}
                 </h1>
                 <p className="text-slate-500 text-base sm:text-lg">{t.subtitle}</p>
@@ -171,23 +174,22 @@ export default function Home() {
                 onSubmit={handleSubmit(onSubmit)}
                 className="space-y-7"
               >
+                {/* Name + Email Row */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  {/* Name Field (Required) */}
                   <motion.div variants={itemVariants} className="space-y-2">
                     <label className="block text-sm font-semibold text-slate-700">
-                      {t.nameLabel} <span className="text-destructive">*</span>
+                      {t.nameLabel} <span className="text-red-500">*</span>
                     </label>
                     <input
                       {...register("name")}
                       placeholder={t.namePlaceholder}
-                      className="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all duration-200"
+                      className="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all duration-200"
                     />
                     {errors.name && (
-                      <p className="text-destructive text-sm font-medium mt-1">{errors.name.message}</p>
+                      <p className="text-red-500 text-sm font-medium mt-1">{errors.name.message}</p>
                     )}
                   </motion.div>
 
-                  {/* Email Field (Optional) */}
                   <motion.div variants={itemVariants} className="space-y-2">
                     <label className="block text-sm font-semibold text-slate-700">
                       {t.emailLabel}
@@ -196,40 +198,37 @@ export default function Home() {
                       {...register("email")}
                       type="email"
                       placeholder={t.emailPlaceholder}
-                      className="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all duration-200"
+                      className="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all duration-200"
                     />
                     {errors.email && (
-                      <p className="text-destructive text-sm font-medium mt-1">{errors.email.message}</p>
+                      <p className="text-red-500 text-sm font-medium mt-1">{errors.email.message}</p>
                     )}
                   </motion.div>
                 </div>
 
-                {/* Star Rating Field */}
+                {/* Star Rating */}
                 <motion.div variants={itemVariants} className="space-y-3 pt-2">
                   <label className="block text-sm font-semibold text-slate-700 text-center">
-                    {t.ratingLabel} <span className="text-destructive">*</span>
+                    {t.ratingLabel} <span className="text-red-500">*</span>
                   </label>
                   <div className="bg-slate-50 rounded-2xl p-6 border border-slate-100 flex flex-col items-center justify-center">
                     <Controller
                       name="starRating"
                       control={control}
                       render={({ field }) => (
-                        <InteractiveStarRating
-                          value={field.value}
-                          onChange={field.onChange}
-                        />
+                        <InteractiveStarRating value={field.value} onChange={field.onChange} />
                       )}
                     />
                     {errors.starRating && (
-                      <p className="text-destructive text-sm font-medium mt-3">{errors.starRating.message}</p>
+                      <p className="text-red-500 text-sm font-medium mt-3">{errors.starRating.message}</p>
                     )}
                   </div>
                 </motion.div>
 
-                {/* Employee Behavior Field */}
+                {/* Employee Behavior */}
                 <motion.div variants={itemVariants} className="space-y-3 pt-2">
                   <label className="block text-sm font-semibold text-slate-700 text-center">
-                    {t.behaviorLabel} <span className="text-destructive">*</span>
+                    {t.behaviorLabel} <span className="text-red-500">*</span>
                   </label>
                   <Controller
                     name="employeeBehavior"
@@ -243,23 +242,23 @@ export default function Home() {
                     )}
                   />
                   {errors.employeeBehavior && (
-                    <p className="text-destructive text-sm font-medium text-center mt-2">Please select an option</p>
+                    <p className="text-red-500 text-sm font-medium text-center mt-2">Please select an option</p>
                   )}
                 </motion.div>
 
                 {/* Feedback Textarea */}
                 <motion.div variants={itemVariants} className="space-y-2 pt-2">
                   <label className="block text-sm font-semibold text-slate-700">
-                    {t.feedbackLabel} <span className="text-destructive">*</span>
+                    {t.feedbackLabel} <span className="text-red-500">*</span>
                   </label>
                   <textarea
                     {...register("feedback")}
                     placeholder={t.feedbackPlaceholder}
                     rows={4}
-                    className="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all duration-200 resize-none"
+                    className="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all duration-200 resize-none"
                   />
                   {errors.feedback && (
-                    <p className="text-destructive text-sm font-medium">{errors.feedback.message}</p>
+                    <p className="text-red-500 text-sm font-medium">{errors.feedback.message}</p>
                   )}
                 </motion.div>
 
@@ -293,7 +292,7 @@ export default function Home() {
 
         {/* QR Code Section */}
         {!isSubmitted && (
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.5, duration: 0.5 }}
@@ -303,11 +302,7 @@ export default function Home() {
               <span className="text-slate-300 text-sm font-medium uppercase tracking-wider">{t.scanTitle}</span>
               <div className="p-2 bg-white rounded-xl shadow-inner">
                 {qrUrl ? (
-                  <img 
-                    src={qrUrl} 
-                    alt="QR Code" 
-                    className="w-32 h-32 object-contain"
-                  />
+                  <img src={qrUrl} alt="QR Code" className="w-32 h-32 object-contain" />
                 ) : (
                   <div className="w-32 h-32 bg-slate-100 rounded-lg animate-pulse" />
                 )}

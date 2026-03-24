@@ -1,0 +1,130 @@
+Refactor the entire project to remove the existing backend and replace it with Firebase Firestore.
+
+---
+
+# ❌ REMOVE CURRENT BACKEND COMPLETELY
+
+Delete all backend-related code and dependencies:
+
+* Remove Node.js server (server.js, routes, controllers)
+* Remove Express setup
+* Remove any SQL or database logic
+* Remove Zod schemas
+* Remove API routes (/api/feedback etc.)
+
+This project should NOT use:
+
+* Express
+* MongoDB
+* SQL
+* Any backend server
+
+---
+
+# ✅ CONVERT TO FRONTEND + FIREBASE ONLY
+
+Keep only:
+
+* index.html
+* style.css
+* script.js
+
+---
+
+# 🔥 ADD FIREBASE INTEGRATION
+
+Update the project to use Firebase Firestore directly from frontend.
+
+---
+
+## 1. Add Firebase CDN
+
+Include in index.html:
+
+* firebase-app.js
+* firebase-firestore.js
+
+---
+
+## 2. Firebase Initialization
+
+In script.js:
+
+* Add Firebase config placeholder
+* Initialize Firebase app
+* Initialize Firestore database
+
+---
+
+## 3. STORE FEEDBACK IN FIRESTORE
+
+On form submit:
+
+Store data in a collection called:
+
+feedbacks
+
+Fields:
+
+* name (required)
+* email (optional)
+* rating
+* behavior
+* feedback_original
+* feedback_english
+* language
+* created_at (timestamp)
+
+---
+
+## 4. TRANSLATION FEATURE
+
+Keep translation logic using LibreTranslate API.
+
+Flow:
+
+User enters feedback → translate to English → store both original + translated
+
+---
+
+## 5. SUCCESS MESSAGE
+
+After successful submission:
+
+* Show toast or popup:
+  "Your response has been recorded. Thank you!"
+
+* Reset form
+
+---
+
+## 6. KEEP EXISTING UI
+
+Do NOT change:
+
+* UI design
+* Animations
+* Layout
+
+---
+
+# ⚠️ IMPORTANT
+
+* Code must be clean and working
+* No backend dependencies should remain
+* No broken imports
+* Use async/await properly
+
+---
+
+# 📦 OUTPUT REQUIRED
+
+Return:
+
+1. Updated index.html
+2. Updated script.js
+3. Any required changes in style.css
+4. Clear instructions:
+
+   * Where to paste Firebase config
+   * How to run project
