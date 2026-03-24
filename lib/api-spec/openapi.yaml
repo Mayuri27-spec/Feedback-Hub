@@ -1,6 +1,5 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
   description: API specification
@@ -10,6 +9,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: feedback
+    description: Feedback operations
 paths:
   /healthz:
     get:
@@ -24,6 +25,41 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /feedback:
+    post:
+      operationId: submitFeedback
+      tags: [feedback]
+      summary: Submit customer feedback
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FeedbackSubmission"
+      responses:
+        "201":
+          description: Feedback submitted successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeedbackResponse"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    get:
+      operationId: listFeedback
+      tags: [feedback]
+      summary: List all feedback
+      responses:
+        "200":
+          description: List of feedback entries
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeedbackListResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +69,79 @@ components:
           type: string
       required:
         - status
-
+    FeedbackSubmission:
+      type: object
+      properties:
+        customerName:
+          type: string
+          nullable: true
+        feedback:
+          type: string
+        starRating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        employeeBehavior:
+          type: string
+          enum: [Excellent, Good, Average, Poor]
+        language:
+          type: string
+      required:
+        - feedback
+        - starRating
+        - employeeBehavior
+        - language
+    FeedbackResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        message:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - message
+        - createdAt
+    FeedbackListResponse:
+      type: object
+      properties:
+        feedbacks:
+          type: array
+          items:
+            $ref: "#/components/schemas/FeedbackItem"
+      required:
+        - feedbacks
+    FeedbackItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        customerName:
+          type: string
+          nullable: true
+        feedback:
+          type: string
+        starRating:
+          type: integer
+        employeeBehavior:
+          type: string
+        language:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - feedback
+        - starRating
+        - employeeBehavior
+        - language
+        - createdAt
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error

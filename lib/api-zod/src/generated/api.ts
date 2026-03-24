@@ -14,3 +14,33 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * @summary Submit customer feedback
+ */
+export const submitFeedbackBodyStarRatingMax = 5;
+
+export const SubmitFeedbackBody = zod.object({
+  customerName: zod.string().nullish(),
+  feedback: zod.string(),
+  starRating: zod.number().min(1).max(submitFeedbackBodyStarRatingMax),
+  employeeBehavior: zod.enum(["Excellent", "Good", "Average", "Poor"]),
+  language: zod.string(),
+});
+
+/**
+ * @summary List all feedback
+ */
+export const ListFeedbackResponse = zod.object({
+  feedbacks: zod.array(
+    zod.object({
+      id: zod.number(),
+      customerName: zod.string().nullish(),
+      feedback: zod.string(),
+      starRating: zod.number(),
+      employeeBehavior: zod.string(),
+      language: zod.string(),
+      createdAt: zod.string(),
+    }),
+  ),
+});

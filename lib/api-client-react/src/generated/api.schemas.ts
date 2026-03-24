@@ -8,3 +8,49 @@
 export interface HealthStatus {
   status: string;
 }
+
+export type FeedbackSubmissionEmployeeBehavior =
+  (typeof FeedbackSubmissionEmployeeBehavior)[keyof typeof FeedbackSubmissionEmployeeBehavior];
+
+export const FeedbackSubmissionEmployeeBehavior = {
+  Excellent: "Excellent",
+  Good: "Good",
+  Average: "Average",
+  Poor: "Poor",
+} as const;
+
+export interface FeedbackSubmission {
+  customerName?: string | null;
+  feedback: string;
+  /**
+   * @minimum 1
+   * @maximum 5
+   */
+  starRating: number;
+  employeeBehavior: FeedbackSubmissionEmployeeBehavior;
+  language: string;
+}
+
+export interface FeedbackResponse {
+  id: number;
+  message: string;
+  createdAt: string;
+}
+
+export interface FeedbackItem {
+  id: number;
+  customerName?: string | null;
+  feedback: string;
+  starRating: number;
+  employeeBehavior: string;
+  language: string;
+  createdAt: string;
+}
+
+export interface FeedbackListResponse {
+  feedbacks: FeedbackItem[];
+}
+
+export interface ErrorResponse {
+  error: string;
+}
