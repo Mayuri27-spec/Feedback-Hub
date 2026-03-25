@@ -1,0 +1,112 @@
+Enhance the existing React + Firebase Customer Feedback App with the following updates.
+
+IMPORTANT:
+
+* Do NOT change UI design, animations, or layout
+* Do NOT break existing Firebase integration
+* Only modify logic where required
+
+---
+
+# ✅ 1. MAKE FEEDBACK OPTIONAL
+
+Update validation:
+
+* "Write your feedback" field should NOT be required
+* Allow submission even if feedback is empty
+* If empty:
+
+  * Store feedback_original = ""
+  * Store feedback_english = ""
+
+---
+
+# 🚨 2. RESTRICT ONE RESPONSE PER DEVICE
+
+Implement client-side device restriction logic.
+
+---
+
+## 🔹 STEP 1: GENERATE DEVICE ID
+
+* When app loads:
+
+  * Check if deviceId exists in localStorage
+  * If NOT:
+
+    * Generate random unique ID (UUID or timestamp + random)
+    * Save in localStorage as "deviceId"
+
+---
+
+## 🔹 STEP 2: CHECK BEFORE SUBMIT
+
+Before submitting feedback:
+
+* Check localStorage:
+
+  * If "hasSubmitted" is true:
+
+    * BLOCK submission
+    * Show message:
+      "You have already submitted feedback from this device."
+
+---
+
+## 🔹 STEP 3: SAVE DEVICE ID IN FIRESTORE
+
+While saving feedback, include:
+
+* deviceId: (from localStorage)
+
+---
+
+## 🔹 STEP 4: MARK DEVICE AS USED
+
+After successful submission:
+
+* Save in localStorage:
+  hasSubmitted = true
+
+---
+
+## 🔹 STEP 5: DISABLE FORM AFTER SUBMISSION
+
+If user reloads page:
+
+* Check localStorage.hasSubmitted
+* If true:
+
+  * Disable form inputs
+  * Show message:
+    "Feedback already submitted from this device"
+
+---
+
+# ⚠️ IMPORTANT NOTES
+
+* Do NOT rely only on frontend validation
+* Still save deviceId in Firebase
+* Code should be clean and readable
+* Use async/await properly
+
+---
+
+# 📦 OUTPUT REQUIRED
+
+* Updated Home.tsx (or main form component)
+* Updated submit logic
+* Device ID generation code
+* Clear comments explaining logic
+
+---
+
+# 🎯 FINAL RESULT
+
+System should:
+
+1. Allow feedback field to be optional
+2. Allow only ONE submission per device
+3. Block repeated submissions
+4. Store deviceId in Firebase
+5. Show proper message if blocked

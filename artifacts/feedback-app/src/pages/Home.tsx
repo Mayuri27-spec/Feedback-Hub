@@ -3,7 +3,7 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Globe, Send, Loader2, QrCode } from 'lucide-react';
+import { Globe, Send, Loader2, QrCode, ShieldCheck } from 'lucide-react';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 
 import { db } from '@/lib/firebase';
@@ -13,26 +13,60 @@ import { InteractiveStarRating } from '@/components/ui/interactive-star-rating';
 import { BehaviorSelector } from '@/components/ui/behavior-selector';
 import Success from '@/pages/Success';
 
+// ─── Device ID helpers ────────────────────────────────────────────────────────
+
+function getOrCreateDeviceId(): string {
+  let deviceId = localStorage.getItem('deviceId');
+  if (!deviceId) {
+    // Generate a unique ID using timestamp + random string
+    deviceId = `${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
+    localStorage.setItem('deviceId', deviceId);
+  }
+  return deviceId;
+}
+
+function hasDeviceSubmitted(): boolean {
+  return localStorage.getItem('hasSubmitted') === 'true';
+}
+
+function markDeviceAsSubmitted(): void {
+  localStorage.setItem('hasSubmitted', 'true');
+}
+
+// ─── Form schema — feedback is now optional ───────────────────────────────────
+
 const behaviorEnum = z.enum(["Excellent", "Good", "Average", "Poor"]);
 
 const formSchema = z.object({
   name: z.string().min(2, "Name is required"),
   email: z.string().email("Invalid email").optional().or(z.literal('')),
-  feedback: z.string().min(5, "Please write a bit more feedback"),
+  feedback: z.string().optional(),          // ← optional
   starRating: z.number().min(1, "Please provide a rating").max(5),
   employeeBehavior: behaviorEnum,
 });
 
 type FormValues = z.infer<typeof formSchema>;
 
+// ─── Component ────────────────────────────────────────────────────────────────
+
 export default function Home() {
   const [language, setLanguage] = useState<Language>('en');
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isPending, setIsPending] = useState(false);
   const [qrUrl, setQrUrl] = useState('');
+
+  // Check on mount whether this device already submitted
+  const [alreadySubmitted, setAlreadySubmitted] = useState(false);
+
   const t = translations[language];
 
   useEffect(() => {
+    // Check device submission status on load
+    if (hasDeviceSubmitted()) {
+      setAlreadySubmitted(true);
+    }
+
+    // Generate QR code URL from the current page URL
     const currentUrl = window.location.origin + import.meta.env.BASE_URL;
     setQrUrl(
       `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(currentUrl)}&bgcolor=ffffff&color=1e1b4b&margin=2`
@@ -57,23 +91,40 @@ export default function Home() {
   });
 
   const onSubmit = async (data: FormValues) => {
+    // Double-check device restriction before submitting
+    if (hasDeviceSubmitted()) {
+      setAlreadySubmitted(true);
+      return;
+    }
+
     setIsPending(true);
     try {
       const selectedLang = languages.find((l) => l.code === language) as LanguageOption;
+      const deviceId = getOrCreateDeviceId();
 
-      const feedbackEnglish = await translateToEnglish(data.feedback, language);
+      const originalFeedback = data.feedback?.trim() ?? '';
 
+      // Translate only if there is text; otherwise store empty strings
+      const feedbackEnglish = originalFeedback
+        ? await translateToEnglish(originalFeedback, language)
+        : '';
+
+      // Save to Firestore "feedbacks" collection
       await addDoc(collection(db, "feedbacks"), {
         name: data.name,
         email: data.email || null,
         rating: data.starRating,
         behavior: data.employeeBehavior,
-        feedback_original: data.feedback,
+        feedback_original: originalFeedback,
         feedback_english: feedbackEnglish,
         language: selectedLang.label,
         original_language: language,
+        deviceId,                         // ← stored in Firestore for audit
         created_at: serverTimestamp(),
       });
+
+      // Mark this device as having submitted
+      markDeviceAsSubmitted();
 
       setIsSubmitted(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -146,9 +197,42 @@ export default function Home() {
         </motion.div>
 
         <AnimatePresence mode="wait">
-          {isSubmitted ? (
+
+          {/* ── Already submitted banner ── */}
+          {alreadySubmitted && !isSubmitted ? (
+            <motion.div
+              key="blocked"
+              initial={{ opacity: 0, scale: 0.97, y: 16 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ type: "spring", damping: 28, stiffness: 250 }}
+              className="bg-white rounded-[2rem] p-8 sm:p-12 shadow-2xl shadow-black/40 border border-slate-100 flex flex-col items-center text-center relative overflow-hidden"
+            >
+              <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-indigo-600 to-blue-500 rounded-t-[2rem]" />
+
+              <motion.div
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={{ delay: 0.2, type: "spring", stiffness: 200, damping: 15 }}
+                className="w-20 h-20 bg-indigo-100 rounded-full flex items-center justify-center mb-6"
+              >
+                <ShieldCheck className="w-10 h-10 text-indigo-600" />
+              </motion.div>
+
+              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-3">
+                Response Already Recorded
+              </h2>
+              <p className="text-slate-500 text-base max-w-sm">
+                You have already submitted feedback from this device. Thank you for your response!
+              </p>
+            </motion.div>
+
+          ) : isSubmitted ? (
+            /* ── Success screen ── */
             <Success key="success" language={language} onReset={handleReset} />
+
           ) : (
+            /* ── Main form ── */
             <motion.div
               key="form"
               initial={{ opacity: 0, scale: 0.98, y: 20 }}
@@ -246,10 +330,11 @@ export default function Home() {
                   )}
                 </motion.div>
 
-                {/* Feedback Textarea */}
+                {/* Feedback Textarea — optional */}
                 <motion.div variants={itemVariants} className="space-y-2 pt-2">
                   <label className="block text-sm font-semibold text-slate-700">
-                    {t.feedbackLabel} <span className="text-red-500">*</span>
+                    {t.feedbackLabel}
+                    <span className="ml-2 text-xs font-normal text-slate-400">(optional)</span>
                   </label>
                   <textarea
                     {...register("feedback")}
@@ -257,9 +342,6 @@ export default function Home() {
                     rows={4}
                     className="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all duration-200 resize-none"
                   />
-                  {errors.feedback && (
-                    <p className="text-red-500 text-sm font-medium">{errors.feedback.message}</p>
-                  )}
                 </motion.div>
 
                 {/* Submit Button */}
@@ -291,7 +373,7 @@ export default function Home() {
         </AnimatePresence>
 
         {/* QR Code Section */}
-        {!isSubmitted && (
+        {!isSubmitted && !alreadySubmitted && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}

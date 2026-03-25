@@ -14,12 +14,12 @@ import { getFirestore } from "firebase/firestore";
 // Replace EVERY value below with your actual Firebase project values.
 // ─────────────────────────────────────────────────────────────────────────────
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID",
+  apiKey: "AIzaSyBSz-2ok9Mx4fNI6lSyfoUgE9tKiMQPy0k",
+  authDomain: "feedback-hub-55699.firebaseapp.com",
+  projectId: "feedback-hub-55699",
+  storageBucket: "feedback-hub-55699.firebasestorage.app",
+  messagingSenderId: "507397260911",
+  appId: "1:507397260911:web:290ddfcad70cb97a47af9a",
 };
 
 const app = initializeApp(firebaseConfig);
