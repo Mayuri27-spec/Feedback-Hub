@@ -3,7 +3,7 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Globe, Send, Loader2, QrCode, ShieldCheck } from 'lucide-react';
+import { Globe, Send, Loader2, ShieldCheck, MessageSquare } from 'lucide-react';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 
 import { db } from '@/lib/firebase';
@@ -53,7 +53,6 @@ export default function Home() {
   const [language, setLanguage] = useState<Language>('en');
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isPending, setIsPending] = useState(false);
-  const [qrUrl, setQrUrl] = useState('');
 
   // Check on mount whether this device already submitted
   const [alreadySubmitted, setAlreadySubmitted] = useState(false);
@@ -61,16 +60,9 @@ export default function Home() {
   const t = translations[language];
 
   useEffect(() => {
-    // Check device submission status on load
     if (hasDeviceSubmitted()) {
       setAlreadySubmitted(true);
     }
-
-    // Generate QR code URL from the current page URL
-    const currentUrl = window.location.origin + import.meta.env.BASE_URL;
-    setQrUrl(
-      `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(currentUrl)}&bgcolor=ffffff&color=1e1b4b&margin=2`
-    );
   }, []);
 
   const {
@@ -166,7 +158,7 @@ export default function Home() {
         >
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
-              <QrCode className="w-5 h-5 text-white" />
+              <MessageSquare className="w-5 h-5 text-white" />
             </div>
             <span className="font-bold text-xl tracking-wide text-white">FeedbackHub</span>
           </div>
@@ -364,27 +356,6 @@ export default function Home() {
             </motion.div>
           )}
         </AnimatePresence>
-
-        {/* QR Code Section */}
-        {!isSubmitted && !alreadySubmitted && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.5, duration: 0.5 }}
-            className="mt-12 flex flex-col items-center justify-center text-center"
-          >
-            <div className="bg-slate-800/40 backdrop-blur-sm border border-slate-700/50 rounded-2xl p-5 shadow-xl flex flex-col items-center gap-3">
-              <span className="text-slate-300 text-sm font-medium uppercase tracking-wider">{t.scanTitle}</span>
-              <div className="p-2 bg-white rounded-xl shadow-inner">
-                {qrUrl ? (
-                  <img src={qrUrl} alt="QR Code" className="w-32 h-32 object-contain" />
-                ) : (
-                  <div className="w-32 h-32 bg-slate-100 rounded-lg animate-pulse" />
-                )}
-              </div>
-            </div>
-          </motion.div>
-        )}
 
       </div>
     </div>
