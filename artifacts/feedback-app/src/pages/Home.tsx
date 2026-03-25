@@ -78,7 +78,6 @@ export default function Home() {
     register,
     handleSubmit,
     formState: { errors },
-    reset,
   } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -134,12 +133,6 @@ export default function Home() {
     } finally {
       setIsPending(false);
     }
-  };
-
-  const handleReset = () => {
-    reset();
-    setIsSubmitted(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const containerVariants = {
@@ -229,7 +222,7 @@ export default function Home() {
 
           ) : isSubmitted ? (
             /* ── Success screen ── */
-            <Success key="success" language={language} onReset={handleReset} />
+            <Success key="success" language={language} />
 
           ) : (
             /* ── Main form ── */
